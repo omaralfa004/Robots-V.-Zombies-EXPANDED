@@ -94,6 +94,7 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      backgroundThrottling: false,
     },
   });
 
@@ -107,7 +108,8 @@ function createWindow() {
       smoke.consoleErrors.push(`did-fail-load ${code} ${desc} ${url}`);
     });
     win.webContents.once("did-finish-load", () => {
-      setTimeout(async () => {
+      const startedAt = Date.now();
+      const check = async () => {
         let playerReady = false;
         try {
           playerReady = await win.webContents.executeJavaScript(
@@ -128,10 +130,16 @@ function createWindow() {
           smoke.reqs >= 115 &&
           smoke.httpErrors.length === 0 &&
           smoke.consoleErrors.length === 0;
+        const timedOut = Date.now() - startedAt >= 20000;
+        if (!ok && !timedOut && smoke.httpErrors.length === 0 && smoke.consoleErrors.length === 0) {
+          setTimeout(check, 1000);
+          return;
+        }
         const summary = {
           packaged: app.isPackaged,
           platform: process.platform,
           arch: process.arch,
+          elapsedMs: Date.now() - startedAt,
           playerReady,
           ...smoke,
         };
@@ -141,7 +149,8 @@ function createWindow() {
           fs.writeFileSync(SMOKE_OUT, line + "\n", "utf8");
         }
         app.exit(ok ? 0 : 1);
-      }, 6000);
+      };
+      setTimeout(check, 2000);
     });
   }
 

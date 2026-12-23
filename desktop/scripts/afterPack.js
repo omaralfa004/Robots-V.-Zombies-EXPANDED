@@ -4,21 +4,35 @@ const os = require("os");
 const path = require("path");
 
 /**
- * Ad-hoc deep-signs the macOS .app bundle so Apple Silicon & Gatekeeper
- * never reject it with "is damaged and can't be opened" due to Electron's
- * stale linker-only signature.
+ * - macOS: Ad-hoc deep-signs the .app bundle so Apple Silicon & Gatekeeper
+ *   never reject it with "is damaged and can't be opened" due to Electron's
+ *   stale linker-only signature.
+ * - Linux: Wraps the binary with --no-sandbox so Ubuntu 24.04+ AppImage & .deb
+ *   launches never crash on restricted unprivileged user namespaces.
  */
 exports.default = async function afterPack(context) {
+  if (context.electronPlatformName === "linux") {
+    const exeName = context.packager.executableName;
+    const exePath = path.join(context.appOutDir, exeName);
+    const binPath = `${exePath}.bin`;
+    fs.renameSync(exePath, binPath);
+    fs.writeFileSync(
+      exePath,
+      `#!/bin/sh\nexec "$(dirname "$0")/${exeName}.bin" --no-sandbox "$@"\n`,
+      { mode: 0o755 }
+    );
+    return;
+  }
+
   if (context.electronPlatformName !== "darwin") return;
 
   const appName = `${context.packager.appInfo.productFilename}.app`;
   const appPath = path.join(context.appOutDir, appName);
 
-  // Strip extended attributes (FinderInfo/resource forks) before signing.
   try {
     execFileSync("xattr", ["-cr", appPath], { stdio: "inherit" });
   } catch {
-    // Ignore on read-only xattrs; fallback below handles iCloud Desktop paths.
+    // Fallback below handles iCloud Desktop paths.
   }
 
   const signAndVerify = (target) => {
@@ -33,8 +47,6 @@ exports.default = async function afterPack(context) {
   try {
     signAndVerify(appPath);
   } catch {
-    // Fallback for local builds on iCloud-synced Desktop directories where
-    // macOS re-attaches com.apple.FinderInfo: sign cleanly in /tmp and swap back.
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "rvz-sign-"));
     const tmpApp = path.join(tmpDir, appName);
     execFileSync("ditto", ["--norsrc", "--noextattr", appPath, tmpApp], { stdio: "inherit" });
