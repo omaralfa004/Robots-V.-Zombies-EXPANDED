@@ -2,7 +2,26 @@
 
 An expanded, browser-playable Flash/Ruffle edition of *Robots vs Zombies* featuring a new **Campaign 2: Winter City** (Levels 9–12), new units and bosses, rebalanced economy and waves, custom sprite sheets, and an in-game **Original Game** toggle that restores 1-to-1 vanilla Campaign 1 stats.
 
-## Play Locally
+## Desktop App (Windows, macOS, Linux)
+
+A self-contained Electron desktop wrapper lives in `desktop/` and bundles `play/` + Ruffle offline via a fixed `app://rvz/` origin (so saves persist across launches with no local server needed).
+
+### Run or Build Locally
+
+```bash
+cd desktop
+npm install
+npm start          # Launch desktop app locally
+npm run build:mac  # Build macOS .dmg & .zip
+npm run build:win  # Build Windows installer & portable .exe
+npm run build:linux # Build Linux .AppImage & .deb
+```
+
+### Automated 3-OS Releases (GitHub Actions)
+
+`.github/workflows/build-desktop.yml` builds native packages for **Windows** (`.exe` installer & portable), **macOS** (`.dmg` & `.zip`), and **Linux** (`.AppImage` & `.deb`) automatically on any `v*` tag push (e.g. `git tag v1.0.0 && git push origin v1.0.0`) or manual **Actions → Build Desktop Releases → Run workflow** dispatch.
+
+## Play in Browser (Locally)
 
 Serve the `play/` directory over HTTP (required by Ruffle to load `rvz.swf` and sprite sheets):
 
@@ -38,6 +57,8 @@ Requires **Java 21** (e.g. Homebrew `openjdk@21`). To recompile `mod/scripts/` i
 
 ## Repository Layout
 
+- `desktop/` — Cross-platform Electron wrapper (`main.js`, `package.json`, app icon) for Windows, macOS, and Linux.
+- `.github/workflows/build-desktop.yml` — Automated 3-OS release builder.
 - `play/` — Self-contained browser build (`index.html`, `rvz.swf`, self-hosted `ruffle/`, `sprites/`, `level9/`).
 - `mod/scripts/` — ActionScript 3 source overrides compiled into `play/rvz.swf`.
 - `sprites_src/` — Sprite-sheet build scripts and high-res building masters.
