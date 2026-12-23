@@ -1,0 +1,16 @@
+{
+  "headers": [
+    {
+      "source": "/ruffle/(.*)\\.wasm",
+      "headers": [
+        { "key": "Content-Type", "value": "application/wasm" }
+      ]
+    },
+    {
+      "source": "/(.*)\\.swf",
+      "headers": [
+        { "key": "Content-Type", "value": "application/x-shockwave-flash" }
+      ]
+    }
+  ]
+}

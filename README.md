@@ -5,16 +5,26 @@
 </p>
 
 <p align="center">
+  <a href="https://robots-vs-zombies-expanded.vercel.app">
+    <img src="https://img.shields.io/badge/PLAY%20IN%20BROWSER-Instant%20Web%20Version-2ea44f?style=for-the-badge&logo=vercel" alt="Play in Browser on Vercel">
+  </a>
+  &nbsp;
   <a href="https://github.com/omaralfa004/Robots-V.-Zombies-EXPANDED/releases/latest">
-    <img src="https://img.shields.io/badge/DOWNLOAD%20NOW-Windows%20%7C%20macOS%20%7C%20Linux-e05d44?style=for-the-badge&logo=github" alt="Download Now">
+    <img src="https://img.shields.io/badge/DOWNLOAD%20DESKTOP-Windows%20%7C%20macOS%20%7C%20Linux-e05d44?style=for-the-badge&logo=github" alt="Download Desktop App">
   </a>
 </p>
 
-> **Want to just play?** Go to the **[Releases / Downloads page](https://github.com/omaralfa004/Robots-V.-Zombies-EXPANDED/releases/latest)** and grab the installer for your OS (`.exe` for Windows, `.dmg` for macOS Apple Silicon or Intel, `.AppImage`/`.deb` for Linux) — no setup or browser required.
->
-> **First-launch note (unsigned indie build):**
-> - **macOS:** After dragging to Applications, if macOS says it couldn't verify the developer, open **System Settings → Privacy & Security → Open Anyway** (or run `xattr -dr com.apple.quarantine "/Applications/Robots vs Zombies Expanded.app"` once).
-> - **Windows:** If SmartScreen appears, click **More info → Run anyway**.
+### Play Instantly — No Setup Needed
+- **Play right now in your browser (fastest):** **[https://robots-vs-zombies-expanded.vercel.app](https://robots-vs-zombies-expanded.vercel.app)**
+- **Download the offline desktop app:** **[Latest GitHub Releases](https://github.com/omaralfa004/Robots-V.-Zombies-EXPANDED/releases/latest)** (`.exe` for Windows, `.dmg` for macOS Apple Silicon or Intel, `.AppImage`/`.deb` for Linux)
+
+> [!IMPORTANT]
+> **macOS First-Launch Command (Required for Unsigned Indie App):**
+> After dragging **Robots vs Zombies Expanded** into Applications, run this command **once** in Terminal so macOS Gatekeeper lets the downloaded app open cleanly:
+> ```bash
+> xattr -dr com.apple.quarantine "/Applications/Robots vs Zombies Expanded.app"
+> ```
+> *(Or open **System Settings → Privacy & Security → Open Anyway** after your first launch attempt. On Windows, click **More info → Run anyway** if SmartScreen prompts.)*
 
 An expanded, standalone desktop & browser edition of the classic Flash lane-defense strategy game ***Robots vs Zombies*** — featuring a brand-new **Campaign 2: Winter City (Levels 9–12)**, **6 new robot units**, an **Experimental Arms Factory**, **Turbo Mines & Mine Surge**, **modular Soviet winter zombies**, **3 custom multi-phase bosses**, rebalanced waves & economy, and an in-game **Original Game** toggle that restores 1-to-1 vanilla Campaign 1 stats.
 
