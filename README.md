@@ -56,7 +56,7 @@ Six new specialized units join the original roster alongside the **Experimental 
 
 ## Winter City Undead & Bosses
 
-Campaign 2 introduces a dynamically assembled **Modular Winter Horde** (weathered greatcoats, pelts, ushankas, officer caps, and fast crimson **Tier 2** variants), explosive **Aerial Zombie 2** dive bombers, and three bespoke end-stage bosses.
+Campaign 2 introduces a dynamically assembled **Modular Winter Horde** (weathered greatcoats, pelts, ushankas, officer caps, and fast crimson **Tier 2** variants), explosive **Dive Bomber** fliers, and three bespoke end-stage bosses.
 
 <p align="center">
   <img src="docs/media/roster_new_zombies.png" alt="Winter City Undead and Bosses Showcase" width="100%">
@@ -67,7 +67,7 @@ Campaign 2 introduces a dynamically assembled **Modular Winter Horde** (weathere
 | Threat | Stage | Core Stats | Combat Breakdown |
 | :--- | :---: | :---: | :--- |
 | **Winter Modular Horde** | C2-1 – C2-4 | `Z1 14` • `Z2 22` • `Z3 65` • `Z4 260 HP` | Dynamically layered Soviet winter outfits, fur pelts, and headgear — escalating into crimson **Tier 2** surges on timed per-minute schedules and counter-attacks. |
-| **Aerial Zombie 2** | C2-1 – C2-4 | `35 HP` • `SPD 0.85` • `Dive 95px` | Swoops down from the air onto ground squads and rolls a 1-in-3 chance to trigger an explosive AoE detonation (`20 dmg` blast radius). |
+| **Dive Bomber** (`Zombie_7`) | C2-1 – C2-4 | `35 HP` • `SPD 0.85` • `Dive 95px` | Swoops down from the air onto ground squads and rolls a 1-in-3 chance to trigger an explosive AoE detonation (`20 dmg` blast radius). |
 | **Winter Brute Boss** (`Zombie_9`) | C2-1 (`L9`) | `1,000 HP` • `2.0x` • `1 XP/dmg` | Decapitated cleaver juggernaut guarding the Winter City approach with heavy double-hit swings (`14.4` base damage) and no shield bar. |
 | **Zombie General** (`Zombie_10`) | C2-3 (`L11`) | `1,500 HP` • `No Shield` • `RNG 40` • `1 XP/dmg` | Bloodied, one-armed Soviet commander gripping a **KS-23 shotgun** single-handed (`18` base dmg, `2` shake). Fires a sky-shot 4s after arrival and every 20s thereafter to call in **3× USSR Support**. |
 | **USSR Support** (`Zombie_11`) | C2-3 Summon | `45 HP` • `SPD 0.75` • `RNG 40` • `3 XP` | Bloodied zombified Soviet infantry armed with short-range KS-23 shotguns (`4` base dmg). Features a custom explosive dismemberment death animation. |
