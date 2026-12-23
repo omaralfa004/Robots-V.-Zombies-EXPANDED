@@ -1,7 +1,7 @@
 {
   "name": "robots-vs-zombies-expanded",
   "productName": "Robots vs Zombies Expanded",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "omaralfa004 <omaralfa004@users.noreply.github.com>",
   "homepage": "https://github.com/omaralfa004/Robots-V.-Zombies-EXPANDED",
   "description": "Expanded desktop edition of Robots vs Zombies with Campaign 2: Winter City.",
@@ -28,6 +28,7 @@
     },
     "files": [
       "main.js",
+      "preload.js",
       "package.json"
     ],
     "extraResources": [

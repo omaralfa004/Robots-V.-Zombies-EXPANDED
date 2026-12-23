@@ -1,4 +1,4 @@
-const { app, BrowserWindow, protocol } = require("electron");
+const { app, BrowserWindow, ipcMain, protocol, screen } = require("electron");
 const fs = require("fs");
 const path = require("path");
 
@@ -82,15 +82,16 @@ function registerAppProtocol() {
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 800,
-    height: 640,
+    width: 980,
+    height: 785,
     minWidth: 640,
-    minHeight: 510,
+    minHeight: 520,
     show: !IS_SMOKE,
     backgroundColor: "#14171c",
     title: "Robots vs Zombies: Expanded",
     autoHideMenuBar: true,
     webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -115,7 +116,8 @@ function createWindow() {
           playerReady = await win.webContents.executeJavaScript(
             `(() => {
               const el = document.querySelector("#game ruffle-player");
-              if (!el) return false;
+              const btns = document.querySelectorAll(".controls button[data-scale]");
+              if (!el || btns.length < 5 || typeof window.rvzDesktop?.setScale !== "function") return false;
               const r = el.getBoundingClientRect();
               return r.width > 100 && r.height > 100;
             })()`
@@ -156,6 +158,19 @@ function createWindow() {
 
   win.loadURL("app://rvz/index.html");
 }
+
+ipcMain.on("rvz:set-scale", (event, rawScale) => {
+  const scale = Number(rawScale);
+  if (!Number.isFinite(scale) || scale < 0.75 || scale > 2.5) return;
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win || win.isFullScreen()) return;
+  const { width: maxW, height: maxH } = screen.getDisplayMatching(win.getBounds()).workAreaSize;
+  const targetW = Math.min(maxW, Math.round(760 * scale) + 36);
+  const targetH = Math.min(maxH, Math.round(570 * scale) + 74);
+  if (win.isMaximized()) win.unmaximize();
+  win.setContentSize(targetW, targetH);
+  win.center();
+});
 
 app.whenReady().then(() => {
   registerAppProtocol();
