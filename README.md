@@ -4,6 +4,14 @@
   <img src="docs/media/title_screen.png" alt="Robots vs Zombies: Expanded Title Screen" width="760">
 </p>
 
+<p align="center">
+  <a href="https://github.com/omaralfa004/Robots-V.-Zombies-EXPANDED/releases/latest">
+    <img src="https://img.shields.io/badge/DOWNLOAD%20NOW-Windows%20%7C%20macOS%20%7C%20Linux-e05d44?style=for-the-badge&logo=github" alt="Download Now">
+  </a>
+</p>
+
+> **Want to just play?** Go to the **[Releases / Downloads page](https://github.com/omaralfa004/Robots-V.-Zombies-EXPANDED/releases/latest)** and grab the installer for your OS (`.exe` for Windows, `.dmg` for macOS, `.AppImage`/`.deb` for Linux) — no setup or browser required.
+
 An expanded, standalone desktop & browser edition of the classic Flash lane-defense strategy game ***Robots vs Zombies*** — featuring a brand-new **Campaign 2: Winter City (Levels 9–12)**, **6 new robot units**, an **Experimental Arms Factory**, **Turbo Mines & Mine Surge**, **modular Soviet winter zombies**, **3 custom multi-phase bosses**, rebalanced waves & economy, and an in-game **Original Game** toggle that restores 1-to-1 vanilla Campaign 1 stats.
 
 ---
