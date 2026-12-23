@@ -1,0 +1,3 @@
+Clear all levels in medium 
+--- RECORDSEPARATOR ---
+playing mode
