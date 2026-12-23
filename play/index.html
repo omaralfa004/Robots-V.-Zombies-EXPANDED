@@ -3,17 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Robots vs Zombies - Winter City</title>
+  <title>Robots vs Zombies: Expanded</title>
   <style>
     html, body { margin: 0; height: 100%; background: #14171c; color: #cfd6e0; font: 14px/1.4 system-ui, sans-serif; }
-    main { display: flex; flex-direction: column; align-items: center; padding: 14px; gap: 10px; max-width: 792px; margin: 0 auto; box-sizing: border-box; }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
-    nav a { color: #d8e0eb; background: #222832; border: 1px solid #353f4f; border-radius: 6px; padding: 5px 11px; text-decoration: none; font-size: 13px; }
-    nav a.active { border-color: #f0b84a; color: #ffd479; background: #2a2f38; }
-    #game { width: min(760px, 100%); aspect-ratio: 4 / 3; background: #0b0d10; border-radius: 6px; overflow: hidden; }
+    main { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; padding: 14px; gap: 10px; max-width: 792px; margin: 0 auto; box-sizing: border-box; }
+    #game { width: min(760px, 100%); aspect-ratio: 4 / 3; background: #0b0d10; border-radius: 6px; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
     #game canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
     .note { font-size: 12px; color: #8c96a6; text-align: center; }
-    code { color: #fc6; }
   </style>
   <script>
     window.RufflePlayer = window.RufflePlayer || {};
@@ -30,21 +26,12 @@
 </head>
 <body>
 <main>
-  <nav aria-label="Launch presets">
-    <a id="p-default" href="?">Campaign 1</a>
-    <a id="p-testv" href="?test_v=1">Campaign 1 + New Content</a>
-    <a id="p-winter" href="?unlock=9">Winter City (Level 9)</a>
-    <a id="p-cash" href="?unlock=9&cash=5000">Winter City + $5,000</a>
-  </nav>
   <div id="game"></div>
-  <div id="status" class="note">Debug params: <code>?test_v=1</code> enables Experimental Arms Factory &amp; new troops in Campaign 1; <code>?unlock=9</code> unlocks Level 9 via Continue; <code>&amp;cash=5000</code> adds test cash.</div>
+  <div id="status" class="note">Robots vs Zombies: Expanded &mdash; Powered by Ruffle</div>
 </main>
 <script>
   const params = new URLSearchParams(location.search);
   const unlock = params.get("unlock");
-  const cash = params.get("cash");
-  const activeId = unlock === "9" ? (cash ? "p-cash" : "p-winter") : (params.get("test_v") === "1" ? "p-testv" : "p-default");
-  document.getElementById(activeId)?.classList.add("active");
   try {
     const swf = "rvz.swf?v=" + Date.now() + (params.has("unlock") ? "&unlock=" + encodeURIComponent(unlock) : "");
     const player = window.RufflePlayer.newest().createPlayer();
