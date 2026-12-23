@@ -82,8 +82,8 @@ function registerAppProtocol() {
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 980,
-    height: 785,
+    width: 820,
+    height: 660,
     minWidth: 640,
     minHeight: 520,
     show: !IS_SMOKE,

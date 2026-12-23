@@ -99,14 +99,14 @@ jobs:
           DEB=$(ls dist/*.deb | head -n 1)
           dpkg-deb --info "$DEB"
           # Run unpacked binary smoke test under Xvfb
-          xvfb-run -a --server-args="-screen 0 1024x768x24" \
-            "./dist/linux-unpacked/robots-vs-zombies-expanded" --smoke-test --smoke-out=/tmp/linux-unpacked-smoke.txt
+          xvfb-run -a --server-args="-screen 0 1280x960x24" \
+            "./dist/linux-unpacked/robots-vs-zombies-expanded" --enable-unsafe-swiftshader --smoke-test --smoke-out=/tmp/linux-unpacked-smoke.txt
           cat /tmp/linux-unpacked-smoke.txt
           # Run the actual AppImage smoke test under Xvfb
           APPIMG=$(ls dist/*.AppImage | head -n 1)
           chmod +x "$APPIMG"
-          xvfb-run -a --server-args="-screen 0 1024x768x24" \
-            "$APPIMG" --appimage-extract-and-run --smoke-test --smoke-out=/tmp/linux-appimage-smoke.txt
+          xvfb-run -a --server-args="-screen 0 1280x960x24" \
+            "$APPIMG" --appimage-extract-and-run --enable-unsafe-swiftshader --smoke-test --smoke-out=/tmp/linux-appimage-smoke.txt
           cat /tmp/linux-appimage-smoke.txt
 
       - name: Upload build artifacts
