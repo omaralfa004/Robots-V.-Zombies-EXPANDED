@@ -10,6 +10,13 @@ An expanded, standalone desktop & browser edition of the classic Flash lane-defe
 
 ## Gameplay Showcase
 
+### Campaign 1 — Full Pixel-Art Sprite Overhaul
+Every single original robot, vehicle, zombie, and boss has been rebuilt with crisp custom pixel-art sprite sheets — complete with **Tier 2 crimson zombie variants**, **Purple & Red elite squad skins**, animated **Experimental Arms Factory** structures, and dense multi-lane firefights.
+
+<p align="center">
+  <img src="docs/media/battle_campaign_1.png" alt="Campaign 1: Full Sprite Overhaul in Action" width="760">
+</p>
+
 ### Campaign 2: Winter City
 Fight across a snowed-in Soviet industrial highway with custom snow-covered base buildings, modular winter zombie outfits & headgear, Tier 2 surges, and dive-bombing aerial threats.
 
