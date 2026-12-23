@@ -11,14 +11,14 @@ permissions:
 
 jobs:
   build:
-    name: Build (${{ matrix.os }})
+    name: Build & Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: macos-latest
-            cmd: npm run build:mac
+            cmd: npm run build:mac:all
             files: |
               desktop/dist/*.dmg
               desktop/dist/*.zip
@@ -48,6 +48,66 @@ jobs:
       - name: Build desktop package
         working-directory: desktop
         run: ${{ matrix.cmd }}
+
+      - name: Test packaged macOS DMG & signature
+        if: matrix.os == 'macos-latest'
+        working-directory: desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          DMG=$(ls dist/*arm64.dmg | head -n 1)
+          echo "Mounting $DMG..."
+          MOUNT_DIR="/tmp/rvz-test-mount"
+          mkdir -p "$MOUNT_DIR"
+          hdiutil attach "$DMG" -nobrowse -mountpoint "$MOUNT_DIR"
+          trap 'hdiutil detach "$MOUNT_DIR" -force || true' EXIT
+          APP="$MOUNT_DIR/Robots vs Zombies Expanded.app"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          "$APP/Contents/MacOS/Robots vs Zombies Expanded" --smoke-test --smoke-out=/tmp/mac-smoke.txt
+          cat /tmp/mac-smoke.txt
+          # Also verify x64 bundle signature
+          codesign --verify --deep --strict --verbose=2 "dist/mac/Robots vs Zombies Expanded.app"
+
+      - name: Test packaged Windows executable
+        if: matrix.os == 'windows-latest'
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = (Resolve-Path "dist/win-unpacked/Robots vs Zombies Expanded.exe").Path
+          $outFile = Join-Path $env:TEMP "win-smoke.txt"
+          if (Test-Path $outFile) { Remove-Item $outFile -Force }
+          Write-Host "Running packaged smoke test: $exe"
+          $proc = Start-Process -FilePath $exe -ArgumentList "--smoke-test", "--smoke-out=$outFile" -PassThru -Wait
+          if (Test-Path $outFile) { Get-Content $outFile }
+          if ($proc.ExitCode -ne 0) { throw "Windows smoke test failed with exit $($proc.ExitCode)" }
+          if (-not (Test-Path $outFile) -or -not ((Get-Content $outFile -Raw) -match "SMOKE_TEST_PASS")) {
+            throw "Windows smoke test did not produce SMOKE_TEST_PASS"
+          }
+          $installers = Get-ChildItem "dist/*.exe"
+          if ($installers.Count -lt 2) { throw "Expected both Setup and portable .exe installers" }
+          $installers | Format-Table Name, Length
+
+      - name: Test packaged Linux AppImage & .deb
+        if: matrix.os == 'ubuntu-latest'
+        working-directory: desktop
+        shell: bash
+        run: |
+          set -euo pipefail
+          which xvfb-run >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y xvfb)
+          # Verify .deb metadata & package integrity
+          DEB=$(ls dist/*.deb | head -n 1)
+          dpkg-deb --info "$DEB"
+          # Run unpacked binary smoke test under Xvfb
+          xvfb-run -a --server-args="-screen 0 1024x768x24" \
+            "./dist/linux-unpacked/robots-vs-zombies-expanded" --smoke-test --smoke-out=/tmp/linux-unpacked-smoke.txt
+          cat /tmp/linux-unpacked-smoke.txt
+          # Run the actual AppImage smoke test under Xvfb
+          APPIMG=$(ls dist/*.AppImage | head -n 1)
+          chmod +x "$APPIMG"
+          xvfb-run -a --server-args="-screen 0 1024x768x24" \
+            "$APPIMG" --appimage-extract-and-run --smoke-test --smoke-out=/tmp/linux-appimage-smoke.txt
+          cat /tmp/linux-appimage-smoke.txt
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
