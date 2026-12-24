@@ -40,6 +40,8 @@
       autoplay: "on",
       unmuteOverlay: "visible",
       letterbox: "on",
+      scale: "showAll",
+      forceScale: true,
       quality: "high",
       openUrlMode: "deny",
       allowScriptAccess: false,
@@ -104,7 +106,7 @@
   const savedScale = (() => {
     try { return localStorage.getItem("rvz_scale"); } catch { return null; }
   })();
-  applyScale(savedScale || "1", false);
+  applyScale(savedScale || "1", Boolean(savedScale && savedScale !== "1"));
 
   const params = new URLSearchParams(location.search);
   const unlock = params.get("unlock");
