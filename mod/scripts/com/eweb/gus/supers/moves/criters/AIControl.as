@@ -1,6 +1,7 @@
 package com.eweb.gus.supers.moves.criters
 {
    import com.eweb.gus.SuperObject;
+   import com.eweb.gus.controls.ControlSYS;
    import com.eweb.gus.controls.ControlStaticFunction;
    import com.eweb.gus.datas.Data;
    import com.eweb.gus.datas.Level;
@@ -196,53 +197,69 @@ package com.eweb.gus.supers.moves.criters
          TweenMax.to(_view,0,{"colorMatrixFilter":{"hue":280}});
       }
       
+      private static var _frontTick:int = -1;
+      
+      private static var _frontAlly:SuperObject = null;
+      
+      private static var _frontEnemy:SuperObject = null;
+
+      private static function getFrontmost(param1:Array, param2:Boolean) : SuperObject
+      {
+         if(_frontTick != ControlSYS.tickCount)
+         {
+            _frontTick = ControlSYS.tickCount;
+            _frontAlly = null;
+            _frontEnemy = null;
+         }
+         var cached:SuperObject = param2 ? _frontAlly : _frontEnemy;
+         if(cached != null)
+         {
+            return cached;
+         }
+         var best:SuperObject = param1.length > 0 ? (param1[0] as SuperObject) : null;
+         var i:int = 0;
+         var len:int = int(param1.length);
+         var cur:SuperObject = null;
+         var nm:String = null;
+         while(i < len)
+         {
+            cur = param1[i] as SuperObject;
+            if(cur != null && !cur.isDead() && !cur.isUnfind())
+            {
+               nm = cur.getName();
+               if(nm != null && (nm.indexOf("Enemy") != -1 || nm.indexOf("Zombie") != -1))
+               {
+                  if(best == null || (param2 ? best.myX < cur.myX : best.myX > cur.myX))
+                  {
+                     best = cur;
+                  }
+               }
+            }
+            i++;
+         }
+         if(param2)
+         {
+            _frontAlly = best;
+         }
+         else
+         {
+            _frontEnemy = best;
+         }
+         return best;
+      }
+
       private function myMoveY() : void
       {
-         var _loc2_:SuperObject = null;
          if(!_isMoveY)
          {
             return;
          }
          var _loc1_:Array = ControlStaticFunction.getEnemyRef(_enemyitem);
-         var _loc3_:int = 0;
-         var _loc4_:int = int(_loc1_.length);
-         var _loc5_:int = 0;
-         _loc2_ = _loc1_[0];
-         if(_loc2_ is Allied)
+         if(_loc1_.length == 0)
          {
-            _loc5_ = 1;
+            return;
          }
-         else
-         {
-            _loc5_ = -1;
-         }
-         while(_loc3_ < _loc4_)
-         {
-            if(!_loc1_[_loc3_].isDead())
-            {
-               if(!_loc1_[_loc3_].isUnfind())
-               {
-                  if(!(String(_loc1_[_loc3_].getName()).search("Enemy") == -1 && String(_loc1_[_loc3_].getName()).search("Zombie") == -1))
-                  {
-                     if(_loc5_ == 1)
-                     {
-                        if(_loc2_.myX < _loc1_[_loc3_].myX)
-                        {
-                           _loc2_ = _loc1_[_loc3_];
-                        }
-                     }
-                     else if(_loc5_ == -1)
-                     {
-                        if(_loc2_.myX > _loc1_[_loc3_].myX)
-                        {
-                           _loc2_ = _loc1_[_loc3_];
-                        }
-                     }
-                  }
-               }
-            }
-            _loc3_++;
-         }
+         var _loc2_:SuperObject = getFrontmost(_loc1_,_loc1_[0] is Allied);
          var minY:Number = Level.isWinter() ? 270 : 264;
          var maxY:Number = Level.isWinter() ? 328 : 334;
          if(!_loc2_ || Math.abs(_loc2_.myX - myX) > 150)

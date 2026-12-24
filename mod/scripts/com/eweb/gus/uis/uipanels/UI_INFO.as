@@ -210,6 +210,8 @@ package com.eweb.gus.uis.uipanels
          if(null != _view["quick"])
          {
             _view["quick"].stop();
+            _view["quick"].mouseChildren = false;
+            _view["quick"].buttonMode = true;
          }
          _loc1_ = 1;
          while(_loc1_ <= 9)
@@ -1217,7 +1219,7 @@ package com.eweb.gus.uis.uipanels
          var _loc1_:MovieClip = _view["quick"];
          if(null != _loc1_)
          {
-            if(_loc1_.currentFrame == _loc1_.totalFrames)
+            if(_loc1_.currentFrame >= _loc1_.totalFrames)
             {
                _loc1_.gotoAndStop(1);
             }
@@ -1225,7 +1227,7 @@ package com.eweb.gus.uis.uipanels
             {
                _loc1_.nextFrame();
             }
-            ControlSYS.speedMultiplier = _loc1_.currentFrame > 1 ? 2 : 1;
+            ControlSYS.speedMultiplier = Math.max(1,Math.min(3,_loc1_.currentFrame));
             Config.stage.frameRate = Config.frameRate;
          }
       }

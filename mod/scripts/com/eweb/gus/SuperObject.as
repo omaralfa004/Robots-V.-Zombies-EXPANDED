@@ -2,6 +2,7 @@ package com.eweb.gus
 {
    import com.eweb.gus.camera.CameraBy2D;
    import com.eweb.gus.controls.ControlEffect;
+   import com.eweb.gus.controls.ControlSYS;
    import com.eweb.gus.controls.ControlSound;
    import com.eweb.gus.controls.Create;
    import com.eweb.gus.datas.Data;
@@ -95,6 +96,8 @@ package com.eweb.gus
       protected var _fire:Number = 0;
       
       protected var _white:Number = 0;
+      
+      private var _flashState:int = 0;
       
       protected var _mc:MovieClip;
       
@@ -259,37 +262,37 @@ package com.eweb.gus
       
       protected function flashEvent() : void
       {
+         var _loc1_:int = 0;
          if(_fire > 0)
          {
             --_fire;
-            if(!isDead())
+            if(!isDead() && _fire % 2 != 0)
             {
-               if(_fire % 2 == 0)
-               {
-                  if(_view.transform.colorTransform.toString() == COLOR.redColor.toString())
-                  {
-                     _view.transform.colorTransform = COLOR.normalColor;
-                  }
-               }
-               else if(_view.transform.colorTransform.toString() == COLOR.normalColor.toString())
-               {
-                  _view.transform.colorTransform = COLOR.redColor;
-               }
+               _loc1_ = 1;
             }
          }
          else if(_white > 0)
          {
             --_white;
-            if(_white % 2 == 0)
+            if(_white % 2 != 0)
             {
-               if(_view.transform.colorTransform.toString() == COLOR.flashColor.toString())
-               {
-                  _view.transform.colorTransform = COLOR.normalColor;
-               }
+               _loc1_ = 2;
             }
-            else if(_view.transform.colorTransform.toString() == COLOR.normalColor.toString())
+         }
+         if(ControlSYS.isRenderTick && _flashState != _loc1_)
+         {
+            _flashState = _loc1_;
+            if(_loc1_ == 1)
+            {
+               _view.transform.colorTransform = COLOR.redColor;
+            }
+            else if(_loc1_ == 2)
             {
                _view.transform.colorTransform = COLOR.flashColor;
+            }
+            else
+            {
+               _view.transform.colorTransform = COLOR.normalColor;
             }
          }
       }

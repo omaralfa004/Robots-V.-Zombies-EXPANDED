@@ -51,6 +51,8 @@ package com.eweb.gus.controls
       
       private static var _depthmanager:Number = 0;
       public static var speedMultiplier:int = 1;
+      public static var isRenderTick:Boolean = true;
+      public static var tickCount:int = 0;
        
       
       public function ControlSYS()
@@ -71,6 +73,8 @@ package com.eweb.gus.controls
          try
          {
             speedMultiplier = 1;
+            isRenderTick = true;
+            tickCount = 0;
             dataInit();
             Data.dataToShade(true);
             ControlLevel.setGameData(Data.gameDifficulty);
@@ -238,6 +242,8 @@ package com.eweb.gus.controls
             var _loc4_:int = speedMultiplier > 1 ? speedMultiplier : 1;
             while(_loc4_ > 0 && !Data.pause && !Data.pause_memory)
             {
+               tickCount++;
+               isRenderTick = _loc4_ == 1;
                Enemy.manage.update();
                Allied.manage.update();
                Commander.manage.update();
@@ -255,8 +261,13 @@ package com.eweb.gus.controls
                Goods.manage.update();
                Gold.manage.update();
                JLaser.manage.update();
-               updateWinter();
+               updateWinterLogic();
                _loc4_--;
+            }
+            isRenderTick = true;
+            if(_winterActive)
+            {
+               updateSnow(speedMultiplier > 1 ? speedMultiplier : 1);
             }
             UI.manage.update();
             if(++_depthmanager % 6 == 0)
@@ -388,17 +399,24 @@ package com.eweb.gus.controls
    
       public static function updateWinter() : void
       {
+         updateWinterLogic();
+         if(_winterActive)
+         {
+            updateSnow(1);
+         }
+      }
+
+      private static function updateWinterLogic() : void
+      {
          if(Allied.superChargeFrames > 0 && --Allied.superChargeFrames == 0)
          {
             endSuperCharge();
          }
-         UI_INFO.updateAssassinTargeting();
-         UI_INFO.updateFortressTargeting();
-         if(!_winterActive)
+         if(isRenderTick)
          {
-            return;
+            UI_INFO.updateAssassinTargeting();
+            UI_INFO.updateFortressTargeting();
          }
-         updateSnow();
       }
    
       public static function superCharge() : void
@@ -493,30 +511,32 @@ package com.eweb.gus.controls
          (null != Data.cont_fore2 ? Data.cont_fore2 : Data.cont_back1).addChild(_snow);
       }
    
-      private static function updateSnow() : void
+      private static function updateSnow(step:int = 1) : void
       {
-         var _loc1_:Array = null;
+         var flake:Array = null;
+         var sz:Number = NaN;
          if(null == _snow)
          {
             return;
          }
          _snow.graphics.clear();
          _snow.graphics.beginFill(16777215);
-         for each(_loc1_ in _flakes)
+         for each(flake in _flakes)
          {
-            _loc1_[1] += _loc1_[2];
-            _loc1_[4] += 0.03;
-            _loc1_[0] += Math.sin(_loc1_[4]) * 0.35 - 0.15;
-            if(_loc1_[1] > FIELD_HEIGHT)
+            flake[1] += flake[2] * step;
+            flake[4] += 0.03 * step;
+            flake[0] += (Math.sin(flake[4]) * 0.35 - 0.15) * step;
+            if(flake[1] > FIELD_HEIGHT)
             {
-               _loc1_[1] = -4;
-               _loc1_[0] = Math.random() * 760;
+               flake[1] = -4;
+               flake[0] = Math.random() * 760;
             }
-            if(_loc1_[0] < -4)
+            if(flake[0] < -4)
             {
-               _loc1_[0] += 768;
+               flake[0] += 768;
             }
-            _snow.graphics.drawCircle(_loc1_[0],_loc1_[1],_loc1_[3]);
+            sz = flake[3] * 1.7;
+            _snow.graphics.drawRect(flake[0],flake[1],sz,sz);
          }
          _snow.graphics.endFill();
       }

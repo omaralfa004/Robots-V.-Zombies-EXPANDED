@@ -71,7 +71,10 @@ function registerAppProtocol() {
       }
       return new Response(data, {
         status: 200,
-        headers: { "Content-Type": mime },
+        headers: {
+          "Content-Type": mime,
+          "Cache-Control": ext === ".html" ? "no-cache" : "public, max-age=31536000, immutable",
+        },
       });
     } catch {
       if (IS_SMOKE) smoke.httpErrors.push(rel);

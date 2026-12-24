@@ -2,6 +2,7 @@ package com.eweb.gus.supers.moves
 {
    import com.eweb.gus.SuperObject;
    import com.eweb.gus.controls.ControlEffect;
+   import com.eweb.gus.controls.ControlSYS;
    import com.eweb.gus.controls.ControlStaticFunction;
    import com.eweb.gus.controls.CountTime;
    import com.eweb.gus.controls.Create;
@@ -800,6 +801,10 @@ package com.eweb.gus.supers.moves
          else if(_actionframe.play)
          {
             _customAnimTick++;
+         }
+         if(!ControlSYS.isRenderTick)
+         {
+            return;
          }
          if(_loc1_ != null && (_loc1_.indexOf("attack") != -1 || _loc1_.indexOf("throw") != -1 || _loc1_.indexOf("die") != -1))
          {

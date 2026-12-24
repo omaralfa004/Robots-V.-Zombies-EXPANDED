@@ -20,8 +20,12 @@
       border-radius: 6px;
       overflow: hidden;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     #game:fullscreen { width: 100vw !important; height: 100vh !important; max-width: none; border-radius: 0; }
+    #stage { width: 760px; height: 570px; flex: 0 0 auto; transform-origin: center center; will-change: transform; }
     #game canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
     .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
     .label { color: #8c96a6; font-size: 12px; margin-right: 2px; }
@@ -48,7 +52,7 @@
       letterbox: "on",
       scale: "showAll",
       forceScale: true,
-      quality: "high",
+      quality: "medium",
       openUrlMode: "deny",
       allowScriptAccess: false,
     };
@@ -57,7 +61,7 @@
 </head>
 <body>
 <main>
-  <div id="game"></div>
+  <div id="game"><div id="stage"></div></div>
   <div class="controls" role="group" aria-label="Game view scale">
     <span class="label">Scale:</span>
     <button type="button" data-scale="1">1&times;</button>
@@ -74,10 +78,16 @@
   const BASE_W = 760;
   const BASE_H = 570;
   const gameEl = document.getElementById("game");
+  const stageEl = document.getElementById("stage");
   const buttons = Array.from(document.querySelectorAll(".controls button[data-scale]"));
   let currentMode = "1";
 
   function layoutGame() {
+    if (document.fullscreenElement === gameEl) {
+      const scale = Math.min(window.innerWidth / BASE_W, window.innerHeight / BASE_H);
+      stageEl.style.transform = scale === 1 ? "" : "scale(" + scale + ")";
+      return;
+    }
     const availW = Math.max(320, window.innerWidth - 24);
     const availH = Math.max(240, window.innerHeight - 68);
     const maxFitW = Math.floor(Math.min(availW, availH * 4 / 3));
@@ -87,6 +97,8 @@
     const targetH = Math.max(240, Math.round(targetW * 3 / 4));
     gameEl.style.width = targetW + "px";
     gameEl.style.height = targetH + "px";
+    const scale = targetW / BASE_W;
+    stageEl.style.transform = scale === 1 ? "" : "scale(" + scale + ")";
   }
 
   function applyScale(mode, notifyDesktop = true) {
@@ -101,6 +113,7 @@
 
   buttons.forEach((b) => b.addEventListener("click", () => applyScale(b.dataset.scale, true)));
   window.addEventListener("resize", layoutGame);
+  document.addEventListener("fullscreenchange", layoutGame);
 
   document.getElementById("btn-full").addEventListener("click", () => {
     if (document.fullscreenElement) {
@@ -141,11 +154,11 @@
   const params = new URLSearchParams(location.search);
   const unlock = params.get("unlock");
   try {
-    const swf = "rvz.swf?v=1.0.3" + (params.has("unlock") ? "&unlock=" + encodeURIComponent(unlock) : "");
+    const swf = "rvz.swf?v=1.0.4" + (params.has("unlock") ? "&unlock=" + encodeURIComponent(unlock) : "");
     const player = window.RufflePlayer.newest().createPlayer();
     player.style.width = "100%";
     player.style.height = "100%";
-    gameEl.appendChild(player);
+    stageEl.appendChild(player);
     player.ruffle().load({ url: swf, parameters: Object.fromEntries(params) });
   } catch (err) {
     document.getElementById("status").textContent = "Failed to initialize Ruffle player: " + err.message;
