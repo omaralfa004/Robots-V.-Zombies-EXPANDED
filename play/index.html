@@ -5,22 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Robots vs Zombies: Expanded</title>
   <style>
-    :root { --game-w: 760px; }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: #14171c; color: #cfd6e0; font: 13px/1.4 system-ui, sans-serif; }
     main { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100%; padding: 12px; gap: 10px; }
     #game {
-      width: min(var(--game-w), calc(100vw - 24px), calc((100vh - 64px) * 4 / 3));
-      aspect-ratio: 4 / 3;
+      width: 760px;
+      height: 570px;
+      max-width: 100%;
       background: #0b0d10;
       border-radius: 6px;
       overflow: hidden;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     }
-    body.fit #game {
-      width: min(calc(100vw - 24px), calc((100vh - 64px) * 4 / 3));
-    }
-    #game:fullscreen { width: 100vw; height: 100vh; max-width: none; border-radius: 0; }
+    #game:fullscreen { width: 100vw !important; height: 100vh !important; max-width: none; border-radius: 0; }
     #game canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
     .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
     .label { color: #8c96a6; font-size: 12px; margin-right: 2px; }
@@ -66,37 +63,48 @@
 </main>
 <script>
   const BASE_W = 760;
+  const BASE_H = 570;
+  const gameEl = document.getElementById("game");
   const buttons = Array.from(document.querySelectorAll(".controls button[data-scale]"));
+  let currentMode = "1";
+
+  function layoutGame() {
+    const availW = Math.max(320, window.innerWidth - 24);
+    const availH = Math.max(240, window.innerHeight - 68);
+    const maxFitW = Math.floor(Math.min(availW, availH * 4 / 3));
+    const targetW = currentMode === "fit"
+      ? maxFitW
+      : Math.max(320, Math.min(maxFitW, Math.round(BASE_W * (Number(currentMode) || 1))));
+    const targetH = Math.max(240, Math.round(targetW * 3 / 4));
+    gameEl.style.width = targetW + "px";
+    gameEl.style.height = targetH + "px";
+  }
 
   function applyScale(mode, notifyDesktop = true) {
-    const isFit = mode === "fit";
-    document.body.classList.toggle("fit", isFit);
-    if (!isFit) {
-      const s = Number(mode) || 1;
-      document.documentElement.style.setProperty("--game-w", Math.round(BASE_W * s) + "px");
-      if (notifyDesktop && window.rvzDesktop?.setScale) {
-        window.rvzDesktop.setScale(s);
-      }
+    currentMode = mode;
+    if (mode !== "fit" && notifyDesktop && window.rvzDesktop?.setScale) {
+      window.rvzDesktop.setScale(Number(mode) || 1);
     }
+    layoutGame();
     buttons.forEach((b) => b.classList.toggle("active", b.dataset.scale === mode));
     try { localStorage.setItem("rvz_scale", mode); } catch {}
   }
 
   buttons.forEach((b) => b.addEventListener("click", () => applyScale(b.dataset.scale, true)));
+  window.addEventListener("resize", layoutGame);
 
   document.getElementById("btn-full").addEventListener("click", () => {
-    const target = document.getElementById("game");
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
-    } else if (target.requestFullscreen) {
-      target.requestFullscreen().catch(() => {});
+    } else if (gameEl.requestFullscreen) {
+      gameEl.requestFullscreen().catch(() => {});
     }
   });
 
   const savedScale = (() => {
     try { return localStorage.getItem("rvz_scale"); } catch { return null; }
   })();
-  applyScale(savedScale || "fit", false);
+  applyScale(savedScale || "1", false);
 
   const params = new URLSearchParams(location.search);
   const unlock = params.get("unlock");
@@ -105,7 +113,7 @@
     const player = window.RufflePlayer.newest().createPlayer();
     player.style.width = "100%";
     player.style.height = "100%";
-    document.getElementById("game").appendChild(player);
+    gameEl.appendChild(player);
     player.ruffle().load({ url: swf, parameters: Object.fromEntries(params) });
   } catch (err) {
     document.getElementById("status").textContent = "Failed to initialize Ruffle player: " + err.message;
