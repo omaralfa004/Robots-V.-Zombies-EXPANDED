@@ -15,8 +15,9 @@
 </p>
 
 ### Play Instantly — No Setup Needed
-- **Play right now in your browser (fastest):** **[https://robots-vs-zombies-expanded.vercel.app](https://robots-vs-zombies-expanded.vercel.app)**
-- **Download the offline desktop app:** **[Latest GitHub Releases](https://github.com/omaralfa004/Robots-V.-Zombies-EXPANDED/releases/latest)** (`.exe` for Windows, `.dmg` for macOS Apple Silicon or Intel, `.AppImage`/`.deb` for Linux)
+- **Play right now in your browser (fastest, zero OS warnings):** **[https://robots-vs-zombies-expanded.vercel.app](https://robots-vs-zombies-expanded.vercel.app)**
+- **Install as a zero-warning desktop app (PWA):** Open the browser link above and click **Install App** (Chrome/Edge) or **Share → Add to Dock** (Safari on macOS) to get a standalone app window with the Red Blade Soldier icon and offline play — no Gatekeeper or SmartScreen popups.
+- **Download the standalone native desktop app:** **[Latest GitHub Releases](https://github.com/omaralfa004/Robots-V.-Zombies-EXPANDED/releases/latest)** (`.exe` for Windows, `.dmg` for macOS Apple Silicon or Intel, `.AppImage`/`.deb` for Linux)
 
 > [!IMPORTANT]
 > **macOS First-Launch Command (Required for Unsigned Indie App):**
